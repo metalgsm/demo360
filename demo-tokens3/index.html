@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NFT Marketplace SPA</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="#/" class="logo">NFTMarket</a>
+            <nav class="nav-links">
+                <a href="#/explore">Explorar</a>
+                <a href="#/collections">Coleções</a>
+                <a href="#/creators">Criadores</a>
+            </nav>
+            <div class="nav-actions">
+                <button id="btn-connect-wallet" class="btn btn-primary">Conectar Carteira</button>
+                <div id="user-info" class="hidden">
+                    <span id="wallet-balance">0 ETH</span>
+                    <span id="wallet-address" class="address-badge">0x...</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area where Views will be injected -->
+    <main id="app-root" class="container"></main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container text-center">
+            <p>&copy; 2026 NFTMarket SPA. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Wallet Connect Modal -->
+    <div id="wallet-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Conectar Carteira</h2>
+                <button class="btn-close" id="btn-close-wallet-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <button class="btn btn-outline wallet-option" data-wallet="metamask">MetaMask</button>
+                <button class="btn btn-outline wallet-option" data-wallet="walletconnect">WalletConnect</button>
+                <button class="btn btn-outline wallet-option" data-wallet="coinbase">Coinbase Wallet</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Purchase Modal -->
+    <div id="purchase-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Confirmar Compra</h2>
+                <button class="btn-close" id="btn-close-purchase-modal">&times;</button>
+            </div>
+            <div class="modal-body" id="purchase-details">
+                <!-- Details injected here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btn-cancel-purchase">Cancelar</button>
+                <button class="btn btn-primary" id="btn-confirm-purchase">Confirmar Transação</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toasts Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

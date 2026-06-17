@@ -1,0 +1,2117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPA NFT Marketplace</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: hsl(224 34% 6%);
+      --foreground: hsl(210 40% 98%);
+      --card: hsl(224 30% 10%);
+      --card-2: hsl(224 26% 13%);
+      --muted: hsl(225 18% 20%);
+      --muted-foreground: hsl(215 16% 72%);
+      --border: hsl(225 18% 18%);
+      --input: hsl(225 18% 14%);
+      --primary: hsl(265 95% 68%);
+      --primary-foreground: hsl(0 0% 100%);
+      --secondary: hsl(188 85% 59%);
+      --secondary-foreground: hsl(224 34% 8%);
+      --accent: hsl(320 88% 66%);
+      --accent-foreground: hsl(0 0% 100%);
+      --success: hsl(142 76% 42%);
+      --destructive: hsl(0 84% 60%);
+      --ring: hsl(265 95% 68% / 0.35);
+      --shadow: 0 20px 60px hsl(0 0% 0% / 0.35);
+      --radius: 20px;
+      --radius-lg: 28px;
+      --radius-sm: 14px;
+      --page: min(1180px, calc(100vw - 32px));
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 10%, hsl(265 95% 24% / 0.35), transparent 24%),
+        radial-gradient(circle at 80% 0%, hsl(188 85% 24% / 0.22), transparent 18%),
+        linear-gradient(180deg, hsl(224 34% 7%), hsl(224 34% 5%) 50%, hsl(224 34% 4%));
+      color: var(--foreground);
+      font: 500 16px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; color: inherit; }
+    button {
+      cursor: pointer;
+      border: 0;
+      background: none;
+      padding: 0;
+    }
+    :focus-visible {
+      outline: 2px solid var(--secondary);
+      outline-offset: 2px;
+    }
+
+    .shell {
+      width: var(--page);
+      margin: 0 auto;
+      padding: 20px 0 32px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: hsl(224 34% 6%);
+      border-bottom: 1px solid hsl(225 18% 16%);
+    }
+
+    .topbar-inner {
+      width: var(--page);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      min-height: 78px;
+      padding: 0 0 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      margin-right: 10px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 30% 30%, hsl(0 0% 100% / 0.75), transparent 24%),
+        linear-gradient(135deg, var(--primary), var(--secondary));
+      box-shadow: 0 10px 26px hsl(265 95% 68% / 0.3);
+    }
+
+    .brand span small {
+      display: block;
+      color: var(--muted-foreground);
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .nav a, .nav button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 999px;
+      color: var(--muted-foreground);
+      transition: 160ms ease;
+    }
+
+    .nav a:hover, .nav button:hover, .nav a.active {
+      color: var(--foreground);
+      background: hsl(224 26% 14%);
+    }
+
+    .nav .action {
+      color: var(--foreground);
+      background: linear-gradient(135deg, hsl(265 95% 68% / 0.9), hsl(188 85% 59% / 0.85));
+      box-shadow: 0 12px 28px hsl(265 95% 68% / 0.24);
+    }
+
+    .nav .action:hover { filter: brightness(1.03); }
+
+    .wallet-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .wallet-menu {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      min-width: 200px;
+      padding: 8px;
+      border-radius: 18px;
+      background: hsl(224 30% 10%);
+      border: 1px solid hsl(225 18% 16%);
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 6px;
+      z-index: 60;
+    }
+
+    .wallet-menu button {
+      width: 100%;
+      justify-content: flex-start;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: hsl(224 28% 12%);
+      border: 1px solid hsl(225 18% 18%);
+      color: var(--foreground);
+    }
+
+    .menu-button { display: none; }
+    .desktop-only { display: inline-flex; }
+    .mobile-only { display: none; }
+
+    main { padding: 24px 0 0; }
+
+    .view { display: grid; gap: 24px; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .panel, .card {
+      background: linear-gradient(180deg, hsl(224 30% 11% / 0.95), hsl(224 30% 8% / 0.95));
+      border: 1px solid hsl(225 18% 16%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .panel {
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero-main {
+      min-height: 520px;
+      padding: 28px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 18px;
+      background:
+        radial-gradient(circle at 15% 10%, hsl(265 95% 68% / 0.25), transparent 26%),
+        radial-gradient(circle at 90% 25%, hsl(188 85% 59% / 0.18), transparent 18%),
+        linear-gradient(180deg, hsl(224 28% 12%), hsl(224 28% 8%));
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      width: fit-content;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: hsl(224 26% 14% / 0.85);
+      color: var(--muted-foreground);
+      border: 1px solid hsl(225 18% 18%);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-copy h1, .section-title {
+      margin: 0;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-copy h1 { font-size: clamp(42px, 7vw, 72px); max-width: 10ch; }
+    .hero-copy p {
+      max-width: 60ch;
+      color: var(--muted-foreground);
+      margin: 14px 0 0;
+      font-size: 16px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 46px;
+      padding: 0 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      transition: 160ms ease;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: var(--primary-foreground);
+      box-shadow: 0 18px 36px hsl(265 95% 68% / 0.22);
+    }
+    .btn-secondary {
+      background: hsl(224 28% 14%);
+      color: var(--foreground);
+      border-color: hsl(225 18% 18%);
+    }
+    .btn:hover { transform: translateY(-1px); }
+
+    .hero-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .stat {
+      padding: 14px;
+      border-radius: var(--radius);
+      background: hsl(224 28% 10% / 0.88);
+      border: 1px solid hsl(225 18% 16%);
+    }
+    .stat strong { display: block; font-size: 20px; }
+    .stat span { color: var(--muted-foreground); font-size: 13px; }
+
+    .featured-card {
+      position: relative;
+      min-height: 520px;
+      overflow: hidden;
+      display: grid;
+      align-items: end;
+      background:
+        linear-gradient(180deg, transparent 20%, hsl(224 34% 7% / 0.85) 100%),
+        var(--card);
+    }
+
+    .featured-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: saturate(1.1) contrast(1.02);
+      transform: scale(1.02);
+    }
+
+    .featured-content {
+      position: relative;
+      padding: 24px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .pill-row, .tag-row, .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill, .tag, .tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: hsl(224 26% 14%);
+      border: 1px solid hsl(225 18% 18%);
+      color: var(--muted-foreground);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .pill strong, .tag strong { color: var(--foreground); }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .badge.primary { background: hsl(265 95% 68% / 0.16); color: hsl(265 95% 78%); }
+    .badge.secondary { background: hsl(188 85% 59% / 0.14); color: hsl(188 85% 72%); }
+    .badge.success { background: hsl(142 76% 42% / 0.16); color: hsl(142 76% 62%); }
+    .badge.danger { background: hsl(0 84% 60% / 0.16); color: hsl(0 84% 72%); }
+
+    .section {
+      display: grid;
+      gap: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--muted-foreground);
+      max-width: 70ch;
+    }
+
+    .section-title {
+      font-size: clamp(24px, 3vw, 34px);
+    }
+
+    .rail {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(250px, 1fr);
+      gap: 16px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scroll-snap-type: x proximity;
+    }
+    .rail > * { scroll-snap-align: start; }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .card {
+      overflow: hidden;
+      position: relative;
+    }
+
+    .nft-card {
+      display: grid;
+      min-height: 100%;
+    }
+
+    .nft-media {
+      aspect-ratio: 1 / 1;
+      position: relative;
+      overflow: hidden;
+      background: hsl(224 26% 12%);
+    }
+    .nft-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: 220ms ease;
+    }
+    .nft-card:hover .nft-media img { transform: scale(1.04); }
+
+    .nft-body, .collection-body, .creator-body, .detail-body {
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-row h3, .detail-title {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.15;
+    }
+
+    .subtle {
+      color: var(--muted-foreground);
+      font-size: 14px;
+    }
+
+    .price {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted-foreground);
+      font-size: 13px;
+    }
+
+    .card-link {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .collection-banner {
+      aspect-ratio: 3 / 1;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid hsl(225 18% 16%);
+      background: linear-gradient(135deg, hsl(265 95% 68% / 0.3), hsl(188 85% 59% / 0.16));
+    }
+    .collection-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: saturate(1.1) contrast(1.02);
+    }
+    .avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, hsl(265 95% 68%), hsl(188 85% 59%));
+      color: white;
+      font-weight: 900;
+      box-shadow: 0 10px 24px hsl(265 95% 68% / 0.18);
+      overflow: hidden;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .creator-card {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .creator-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, hsl(320 88% 66%), hsl(265 95% 68%));
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 900;
+      overflow: hidden;
+    }
+
+    .creator-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .toolbar, .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 13px;
+      color: var(--muted-foreground);
+      font-weight: 700;
+    }
+
+    .input, .select {
+      min-width: 0;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid hsl(225 18% 18%);
+      background: hsl(224 28% 10%);
+      padding: 0 14px;
+      color: var(--foreground);
+    }
+    .input::placeholder { color: hsl(215 16% 56%); }
+
+    .slider {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+
+    .switches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: hsl(224 28% 10%);
+      border: 1px solid hsl(225 18% 18%);
+      color: var(--muted-foreground);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .check input { accent-color: var(--primary); }
+
+    .tabs {
+      border-bottom: 1px solid hsl(225 18% 16%);
+      padding-bottom: 10px;
+    }
+    .tab {
+      color: var(--muted-foreground);
+      cursor: pointer;
+    }
+    .tab.active {
+      color: var(--foreground);
+      background: hsl(224 28% 14%);
+      border-color: hsl(225 18% 22%);
+    }
+
+    .detail-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .detail-media {
+      padding: 16px;
+    }
+    .detail-image {
+      aspect-ratio: 1 / 1;
+      border-radius: 24px;
+      overflow: hidden;
+      background: hsl(224 26% 12%);
+      border: 1px solid hsl(225 18% 16%);
+      box-shadow: var(--shadow);
+    }
+    .detail-image img { width: 100%; height: 100%; object-fit: cover; }
+
+    .detail-info {
+      display: grid;
+      gap: 18px;
+    }
+    .detail-top {
+      display: grid;
+      gap: 10px;
+    }
+    .detail-price {
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+    }
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .accordion {
+      display: grid;
+      gap: 10px;
+    }
+    .accordion-item {
+      border-radius: 16px;
+      border: 1px solid hsl(225 18% 16%);
+      background: hsl(224 28% 9%);
+      overflow: hidden;
+    }
+    .accordion-trigger {
+      width: 100%;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--foreground);
+      font-weight: 800;
+    }
+    .accordion-panel {
+      padding: 0 16px 16px;
+      color: var(--muted-foreground);
+      display: none;
+    }
+    .accordion-item.open .accordion-panel { display: block; }
+
+    .table-wrap {
+      overflow: auto;
+      border-radius: 16px;
+      border: 1px solid hsl(225 18% 16%);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      background: hsl(224 28% 9%);
+    }
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid hsl(225 18% 14%);
+      font-size: 14px;
+    }
+    th { color: var(--muted-foreground); font-weight: 800; }
+    td { color: var(--foreground); }
+
+    .pagination {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      padding-top: 8px;
+    }
+    .page-btn {
+      min-width: 42px;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 12px;
+      background: hsl(224 28% 10%);
+      border: 1px solid hsl(225 18% 18%);
+      color: var(--foreground);
+      font-weight: 800;
+    }
+    .page-btn.active { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; }
+
+    .empty, .error, .skeleton-block {
+      border: 1px dashed hsl(225 18% 20%);
+      border-radius: var(--radius-lg);
+      background: hsl(224 28% 9%);
+      padding: 28px;
+      text-align: center;
+      color: var(--muted-foreground);
+    }
+
+    .skeleton-grid {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .skeleton-card {
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+      border: 1px solid hsl(225 18% 16%);
+      background: hsl(224 28% 9%);
+    }
+    .skeleton-media {
+      aspect-ratio: 1 / 1;
+      background: linear-gradient(90deg, hsl(224 28% 11%), hsl(224 28% 14%), hsl(224 28% 11%));
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite linear;
+    }
+    .skeleton-lines {
+      padding: 16px;
+      display: grid;
+      gap: 10px;
+    }
+    .line {
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, hsl(224 28% 11%), hsl(224 28% 14%), hsl(224 28% 11%));
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite linear;
+    }
+    .line.w60 { width: 60%; }
+    .line.w80 { width: 80%; }
+    .line.w40 { width: 40%; }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .modal, .sheet, .toast-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      pointer-events: none;
+    }
+    .modal.open, .sheet.open { pointer-events: auto; }
+    .backdrop {
+      position: absolute;
+      inset: 0;
+      background: transparent;
+    }
+    .modal-panel {
+      position: relative;
+      max-width: 640px;
+      margin: 8vh auto 0;
+      background: linear-gradient(180deg, hsl(224 30% 12%), hsl(224 30% 8%));
+      border: 1px solid hsl(225 18% 16%);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 20px;
+      border-bottom: 1px solid hsl(225 18% 16%);
+    }
+    .modal-body { padding: 20px; display: grid; gap: 16px; }
+    .close {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: hsl(224 28% 13%);
+      border: 1px solid hsl(225 18% 18%);
+      color: var(--muted-foreground);
+    }
+
+    .wallet-choice {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .wallet-option {
+      display: grid;
+      gap: 8px;
+      padding: 16px;
+      border-radius: 18px;
+      background: hsl(224 28% 10%);
+      border: 1px solid hsl(225 18% 18%);
+      text-align: left;
+    }
+    .wallet-option strong { font-size: 16px; }
+    .wallet-option span { color: var(--muted-foreground); font-size: 13px; }
+
+    .progress {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: hsl(224 28% 12%);
+      border: 1px solid hsl(225 18% 18%);
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transition: width 180ms ease;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted-foreground);
+      font-size: 13px;
+    }
+
+    .sheet-panel {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: min(88vw, 360px);
+      height: 100%;
+      background: linear-gradient(180deg, hsl(224 30% 12%), hsl(224 30% 8%));
+      border-left: 1px solid hsl(225 18% 16%);
+      box-shadow: var(--shadow);
+      transform: translateX(100%);
+      transition: transform 200ms ease;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+    .sheet.open .sheet-panel { transform: translateX(0); }
+    .sheet-head, .sheet-foot { padding: 18px; border-bottom: 1px solid hsl(225 18% 16%); }
+    .sheet-foot { border-top: 1px solid hsl(225 18% 16%); border-bottom: 0; }
+    .sheet-nav { display: grid; gap: 8px; padding: 18px; }
+    .sheet-nav a, .sheet-nav button {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: hsl(224 28% 10%);
+      border: 1px solid hsl(225 18% 18%);
+      color: var(--foreground);
+      text-align: left;
+    }
+
+    .toast-stack {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      display: grid;
+      gap: 10px;
+      z-index: 120;
+      width: min(92vw, 380px);
+    }
+    .toast {
+      border-radius: 18px;
+      padding: 14px 16px;
+      background: hsl(224 30% 11%);
+      border: 1px solid hsl(225 18% 16%);
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 4px;
+    }
+    .toast strong { font-size: 14px; }
+    .toast span { font-size: 13px; color: var(--muted-foreground); }
+
+    .footer {
+      margin-top: 26px;
+      color: var(--muted-foreground);
+      font-size: 13px;
+      text-align: center;
+      padding: 20px 0 8px;
+    }
+
+    @media (max-width: 1080px) {
+      .hero, .detail-layout { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .skeleton-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .shell, .topbar-inner { width: calc(100vw - 20px); }
+      .topbar-inner { min-height: 72px; }
+      .nav { display: none; }
+      .menu-button { display: inline-flex; margin-left: auto; }
+      .desktop-only { display: none; }
+      .mobile-only { display: inline-flex; }
+      .hero-main { min-height: auto; padding: 20px; }
+      .featured-card { min-height: 420px; }
+      .hero-meta, .wallet-choice { grid-template-columns: 1fr; }
+      .grid, .grid.two, .grid.three, .skeleton-grid { grid-template-columns: 1fr; }
+      .rail { grid-auto-columns: minmax(82vw, 1fr); }
+      .modal-panel { margin: 0; max-width: none; min-height: 100vh; border-radius: 0; }
+      .toast-stack { right: 10px; left: 10px; width: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#/" aria-label="Ir para a vitrine">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>TokenWave<small>SPA NFT marketplace</small></span>
+      </a>
+      <nav class="nav" id="desktop-nav" aria-label="Navegação principal"></nav>
+      <button class="btn btn-secondary menu-button mobile-only" id="menu-button" aria-label="Abrir menu">
+        ☰ Menu
+      </button>
+    </div>
+  </div>
+
+  <main class="shell">
+    <div id="app" class="view" aria-live="polite"></div>
+    <div class="footer">Abrindo direto no navegador via file://, sem build, servidor ou dependências externas.</div>
+  </main>
+
+  <div id="wallet-modal" class="modal" aria-hidden="true"></div>
+  <div id="purchase-modal" class="modal" aria-hidden="true"></div>
+  <div id="mobile-sheet" class="sheet" aria-hidden="true"></div>
+  <div id="toasts" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    const data = {
+      nfts: [
+        {
+          id: 'nft-01',
+          name: 'Prism Tide',
+          image: '.imgs/obra-01.png',
+          description: 'Marés prismáticas em camadas líquidas, com brilho cromático e profundidade cinética.',
+          creatorId: 'creator-01',
+          collectionId: 'collection-01',
+          category: 'Generative',
+          price: { amount: 1.25, currency: 'ETH' },
+          status: 'listed',
+          listedAt: '2026-06-01',
+          attributes: [
+            { trait: 'Background', value: 'Aurora' },
+            { trait: 'Motion', value: 'Waveform' },
+            { trait: 'Palette', value: 'Violet/Cyan' }
+          ],
+          history: [
+            { event: 'Listagem', from: '0x9c1e…82b4', to: 'Marketplace', price: 1.25, date: '2026-06-01' },
+            { event: 'Mint', from: '0x0000…0000', to: '0x9c1e…82b4', price: 0.00, date: '2026-05-28' }
+          ]
+        },
+        {
+          id: 'nft-02',
+          name: 'Neon Drift',
+          image: '.imgs/obra-02.png',
+          description: 'Um rastro neon atravessando a noite, com partículas que simulam velocidade e volume.',
+          creatorId: 'creator-01',
+          collectionId: 'collection-01',
+          category: '3D',
+          price: { amount: 0.85, currency: 'ETH' },
+          status: 'auction',
+          listedAt: '2026-06-07',
+          attributes: [
+            { trait: 'Surface', value: 'Glass' },
+            { trait: 'Lighting', value: 'Neon' },
+            { trait: 'Depth', value: 'High' }
+          ],
+          history: [
+            { event: 'Leilão aberto', from: '0x84a7…d120', to: 'Open', price: 0.85, date: '2026-06-07' },
+            { event: 'Oferta', from: '0x1d7a…31c9', to: '0x84a7…d120', price: 0.74, date: '2026-06-08' }
+          ]
+        },
+        {
+          id: 'nft-03',
+          name: 'Solar Bloom',
+          image: '.imgs/obra-03.png',
+          description: 'Uma explosão solar em forma de flor, combinando calor, brilho e geometria orgânica.',
+          creatorId: 'creator-02',
+          collectionId: 'collection-01',
+          category: 'Abstract',
+          price: { amount: 1.4, currency: 'ETH' },
+          status: 'listed',
+          listedAt: '2026-06-09',
+          attributes: [
+            { trait: 'Core', value: 'Sunburst' },
+            { trait: 'Edges', value: 'Soft' },
+            { trait: 'Energy', value: 'Radiant' }
+          ],
+          history: [
+            { event: 'Listagem', from: '0x4af2…7d11', to: 'Marketplace', price: 1.4, date: '2026-06-09' }
+          ]
+        },
+        {
+          id: 'nft-04',
+          name: 'Velvet Signal',
+          image: '.imgs/obra-04.png',
+          description: 'Ondas de veludo luminoso com interferências suaves e contraste de alto luxo.',
+          creatorId: 'creator-02',
+          collectionId: 'collection-02',
+          category: 'Portrait',
+          price: { amount: 2.1, currency: 'ETH' },
+          status: 'listed',
+          listedAt: '2026-06-05',
+          attributes: [
+            { trait: 'Mood', value: 'Luxe' },
+            { trait: 'Texture', value: 'Velvet' },
+            { trait: 'Contrast', value: 'High' }
+          ],
+          history: [
+            { event: 'Listagem', from: '0xe1c2…7d44', to: 'Marketplace', price: 2.1, date: '2026-06-05' }
+          ]
+        },
+        {
+          id: 'nft-05',
+          name: 'Aurora Cache',
+          image: '.imgs/obra-05.png',
+          description: 'Um arquivo de aurora digital, armazenado como memória brilhante em camadas.',
+          creatorId: 'creator-03',
+          collectionId: 'collection-02',
+          category: 'Generative',
+          price: { amount: 1.08, currency: 'ETH' },
+          status: 'sold',
+          listedAt: '2026-05-28',
+          attributes: [
+            { trait: 'Storage', value: 'Archive' },
+            { trait: 'Tone', value: 'Emerald' },
+            { trait: 'Glow', value: 'Soft' }
+          ],
+          history: [
+            { event: 'Venda concluída', from: '0x7be1…f021', to: '0x1a2b…7f', price: 1.08, date: '2026-06-10' },
+            { event: 'Listagem', from: '0x7be1…f021', to: 'Marketplace', price: 1.08, date: '2026-05-28' }
+          ]
+        },
+        {
+          id: 'nft-06',
+          name: 'Orbit Bloom',
+          image: '.imgs/obra-06.png',
+          description: 'Órbitas concêntricas com flores de luz, mesclando movimento e simetria espacial.',
+          creatorId: 'creator-03',
+          collectionId: 'collection-03',
+          category: 'Abstract',
+          price: { amount: 0.62, currency: 'ETH' },
+          status: 'auction',
+          listedAt: '2026-06-11',
+          attributes: [
+            { trait: 'Orbit', value: 'Circular' },
+            { trait: 'Bloom', value: 'Petal' },
+            { trait: 'Frequency', value: 'Low' }
+          ],
+          history: [
+            { event: 'Leilão aberto', from: '0xaa21…b98f', to: 'Open', price: 0.62, date: '2026-06-11' }
+          ]
+        },
+        {
+          id: 'nft-07',
+          name: 'Midnight Trace',
+          image: '.imgs/obra-07.png',
+          description: 'Traços de luz atravessando o breu com camadas espelhadas e fragmentos de estrela.',
+          creatorId: 'creator-01',
+          collectionId: 'collection-03',
+          category: '3D',
+          price: { amount: 0.95, currency: 'ETH' },
+          status: 'listed',
+          listedAt: '2026-06-12',
+          attributes: [
+            { trait: 'Scene', value: 'Nocturne' },
+            { trait: 'Light', value: 'Silver' },
+            { trait: 'Motion', value: 'Trace' }
+          ],
+          history: [
+            { event: 'Listagem', from: '0xb1fe…0c53', to: 'Marketplace', price: 0.95, date: '2026-06-12' }
+          ]
+        }
+      ],
+      collections: [
+        {
+          id: 'collection-01',
+          name: 'Chroma Reverie',
+          banner: '.imgs/obra-01.png',
+          logo: '.imgs/obra-02.png',
+          creatorId: 'creator-01',
+          stats: { items: 3, owners: 2, floor: 0.85, volume: 12.4 },
+          itemIds: ['nft-01', 'nft-02', 'nft-03']
+        },
+        {
+          id: 'collection-02',
+          name: 'Luminous Vault',
+          banner: '.imgs/obra-04.png',
+          logo: '.imgs/obra-05.png',
+          creatorId: 'creator-02',
+          stats: { items: 2, owners: 2, floor: 1.08, volume: 8.7 },
+          itemIds: ['nft-04', 'nft-05']
+        },
+        {
+          id: 'collection-03',
+          name: 'Nocturnal Orbit',
+          banner: '.imgs/obra-06.png',
+          logo: '.imgs/obra-07.png',
+          creatorId: 'creator-03',
+          stats: { items: 2, owners: 3, floor: 0.62, volume: 5.9 },
+          itemIds: ['nft-06', 'nft-07']
+        }
+      ],
+      creators: [
+        {
+          id: 'creator-01',
+          name: 'Luna Vale',
+          handle: '@lunavale',
+          avatar: '.imgs/obra-01.png',
+          bio: 'Explora luz, superfície e movimento em séries de arte generativa.',
+          stats: { created: 3, owned: 2, followers: 1280 },
+          createdIds: ['nft-01', 'nft-02', 'nft-07'],
+          collectedIds: ['nft-05']
+        },
+        {
+          id: 'creator-02',
+          name: 'Atlas Nova',
+          handle: '@atlasnova',
+          avatar: '.imgs/obra-04.png',
+          bio: 'Mistura retratos cósmicos com geometria vibrante e acabamento 3D.',
+          stats: { created: 2, owned: 1, followers: 940 },
+          createdIds: ['nft-03', 'nft-04'],
+          collectedIds: ['nft-06']
+        },
+        {
+          id: 'creator-03',
+          name: 'Mira Flux',
+          handle: '@miraflux',
+          avatar: '.imgs/obra-06.png',
+          bio: 'Construções minimalistas com energia orbital e paleta de alto contraste.',
+          stats: { created: 2, owned: 3, followers: 1480 },
+          createdIds: ['nft-05', 'nft-06'],
+          collectedIds: ['nft-02', 'nft-03']
+        }
+      ]
+    };
+
+    const state = {
+      booted: false,
+      heroIndex: 0,
+      wallet: { connected: false, address: '' },
+      mobileMenu: false,
+      walletMenu: false,
+      walletModalOpen: false,
+      purchaseModalOpen: false,
+      pendingAction: null,
+      purchaseTarget: null,
+      purchaseMode: 'buy',
+      purchaseAmount: '',
+      purchaseError: '',
+      processing: false,
+      progress: 0,
+      activeCollectionTab: 'all',
+      activeCreatorTab: 'created',
+      explore: {
+        query: '',
+        sort: 'recent',
+        category: 'all',
+        maxPrice: 3,
+        status: new Set(['listed', 'auction']),
+        page: 1
+      },
+      toasts: []
+    };
+
+    const routes = {
+      home: '#/',
+      explore: '#/explore',
+      collections: '#/collections',
+      creators: '#/creators'
+    };
+
+    const app = document.getElementById('app');
+    const desktopNav = document.getElementById('desktop-nav');
+    const mobileSheet = document.getElementById('mobile-sheet');
+    const walletModal = document.getElementById('wallet-modal');
+    const purchaseModal = document.getElementById('purchase-modal');
+    const toastLayer = document.getElementById('toasts');
+
+    function shortAddress(address) {
+      return address ? `${address.slice(0, 6)}…${address.slice(-4)}` : '';
+    }
+
+    function formatPrice(amount, currency = 'ETH') {
+      return `${Number(amount).toFixed(amount >= 1 ? 2 : 2)} ${currency}`;
+    }
+
+    function getRoute() {
+      const hash = location.hash || '#/';
+      const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+      if (!parts.length) return { name: 'home' };
+      if (parts[0] === 'explore') return { name: 'explore' };
+      if (parts[0] === 'collections') return { name: 'collections' };
+      if (parts[0] === 'creators') return { name: 'creators' };
+      if (parts[0] === 'collection' && parts[1]) return { name: 'collection', id: decodeURIComponent(parts[1]) };
+      if (parts[0] === 'creator' && parts[1]) return { name: 'creator', id: decodeURIComponent(parts[1]) };
+      if (parts[0] === 'nft' && parts[1]) return { name: 'nft', id: decodeURIComponent(parts[1]) };
+      return { name: 'error' };
+    }
+
+    function nft(id) { return data.nfts.find((item) => item.id === id); }
+    function collection(id) { return data.collections.find((item) => item.id === id); }
+    function creator(id) { return data.creators.find((item) => item.id === id); }
+    function creatorByNft(item) { return creator(item.creatorId); }
+    function collectionByNft(item) { return collection(item.collectionId); }
+
+    function statusLabel(value) {
+      if (value === 'listed') return { text: 'À venda', cls: 'primary' };
+      if (value === 'auction') return { text: 'Leilão', cls: 'secondary' };
+      return { text: 'Vendida', cls: 'success' };
+    }
+
+    function renderNav() {
+      const current = getRoute().name;
+      const items = [
+        { href: routes.home, label: 'Vitrine', key: 'home' },
+        { href: routes.explore, label: 'Explorar', key: 'explore' },
+        { href: routes.collections, label: 'Coleções', key: 'collections' },
+        { href: routes.creators, label: 'Criadores', key: 'creators' }
+      ];
+      const desktop = items.map((item) => `<a class="${current === item.key ? 'active' : ''}" href="${item.href}">${item.label}</a>`).join('');
+      const walletAction = state.wallet.connected
+        ? `
+          <div class="wallet-wrap">
+            <button class="action" data-wallet-menu type="button">${shortAddress(state.wallet.address)} ▾</button>
+            ${state.walletMenu ? `
+              <div class="wallet-menu" role="menu" aria-label="Carteira">
+                <button type="button" data-disconnect>Desconectar</button>
+              </div>
+            ` : ''}
+          </div>
+        `
+        : `<button class="action" data-open-wallet type="button">Conectar carteira</button>`;
+      desktopNav.innerHTML = desktop + walletAction;
+    }
+
+    function renderMobileSheet() {
+      mobileSheet.innerHTML = `
+        <div class="backdrop" data-close-sheet></div>
+        <aside class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+          <div class="sheet-head">
+            <div class="title-row">
+              <div>
+                <h3 id="sheet-title" style="margin:0">Menu</h3>
+                <div class="subtle">Navegação e carteira</div>
+              </div>
+              <button class="close" data-close-sheet aria-label="Fechar menu">✕</button>
+            </div>
+          </div>
+          <nav class="sheet-nav">
+            <a href="${routes.home}" data-close-sheet>Vitrine <span>↗</span></a>
+            <a href="${routes.explore}" data-close-sheet>Explorar <span>↗</span></a>
+            <a href="${routes.collections}" data-close-sheet>Coleções <span>↗</span></a>
+            <a href="${routes.creators}" data-close-sheet>Criadores <span>↗</span></a>
+          </nav>
+          <div class="sheet-foot">
+            ${
+              state.wallet.connected
+                ? `<button class="btn btn-secondary" type="button" data-disconnect>Desconectar ${shortAddress(state.wallet.address)}</button>`
+                : `<button class="btn btn-primary" type="button" data-open-wallet>Conectar carteira</button>`
+            }
+          </div>
+        </aside>
+      `;
+      mobileSheet.classList.toggle('open', state.mobileMenu);
+      mobileSheet.setAttribute('aria-hidden', String(!state.mobileMenu));
+    }
+
+    function renderSkeletonGrid(count = 4) {
+      return `
+        <div class="skeleton-grid">
+          ${Array.from({ length: count }, () => `
+            <div class="skeleton-card">
+              <div class="skeleton-media"></div>
+              <div class="skeleton-lines">
+                <div class="line w80"></div>
+                <div class="line w60"></div>
+                <div class="line w40"></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderNFTCard(item) {
+      const c = creatorByNft(item);
+      const s = statusLabel(item.status);
+      return `
+        <article class="card nft-card">
+          <a class="card-link" href="#/nft/${item.id}" aria-label="Abrir ${item.name}"></a>
+          <div class="nft-media">
+            <img src="${item.image}" alt="${item.name}" loading="lazy">
+          </div>
+          <div class="nft-body">
+            <div class="title-row">
+              <div>
+                <div class="subtle">${item.category}</div>
+                <h3>${item.name}</h3>
+              </div>
+              <span class="badge ${s.cls}">${s.text}</span>
+            </div>
+            <div class="meta">
+              <span>${c.name}</span>
+              <strong class="price">${formatPrice(item.price.amount, item.price.currency)}</strong>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderCollectionCard(item) {
+      const c = creator(item.creatorId);
+      return `
+        <article class="card">
+          <a class="card-link" href="#/collection/${item.id}" aria-label="Abrir coleção ${item.name}"></a>
+          <div class="collection-banner"><img src="${item.banner}" alt="${item.name}" loading="lazy"></div>
+          <div class="collection-body">
+            <div class="title-row">
+              <div class="avatar"><img src="${item.logo}" alt="${item.name}"></div>
+              <span class="badge secondary">${item.stats.items} itens</span>
+            </div>
+            <div>
+              <h3 style="margin:0 0 2px">${item.name}</h3>
+              <div class="subtle">${c.name}</div>
+            </div>
+            <div class="tag-row">
+              <span class="tag"><strong>${item.stats.owners}</strong> owners</span>
+              <span class="tag"><strong>${formatPrice(item.stats.floor)}</strong> floor</span>
+              <span class="tag"><strong>${formatPrice(item.stats.volume)}</strong> volume</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderCreatorCard(item) {
+      return `
+        <article class="card creator-card" style="padding:16px">
+          <a class="card-link" href="#/creator/${item.id}" aria-label="Abrir perfil de ${item.name}"></a>
+          <div class="creator-avatar"><img src="${item.avatar}" alt="${item.name}" loading="lazy"></div>
+          <div class="creator-body" style="padding:0">
+            <div class="title-row">
+              <div>
+                <h3 style="margin:0">${item.name}</h3>
+                <div class="subtle">${item.handle}</div>
+              </div>
+              <span class="badge primary">${item.stats.followers} seguidores</span>
+            </div>
+            <div class="subtle">${item.bio}</div>
+            <div class="tag-row">
+              <span class="tag"><strong>${item.stats.created}</strong> criados</span>
+              <span class="tag"><strong>${item.stats.owned}</strong> colecionados</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function featuredItems() {
+      return data.nfts.filter((item) => item.status !== 'sold').slice(0, 3);
+    }
+
+    function homeView() {
+      const spotlight = data.nfts[state.heroIndex % data.nfts.length];
+      const featured = featuredItems();
+      const cols = data.collections;
+      const creators = data.creators;
+      if (!state.booted) return renderSkeletonGrid(4);
+      return `
+        <section class="hero">
+          <article class="panel hero-main">
+            <div class="hero-copy">
+              <div class="eyebrow">Coleções, criadores e obras em uma SPA</div>
+              <h1>Descubra arte NFT em uma vitrine fluida.</h1>
+              <p>Explore obras, coleções e perfis de criadores sem recarregar a página. Conecte uma carteira simulada, abra o detalhe de cada obra e percorra o fluxo de compra/oferta end-to-end.</p>
+              <div class="hero-actions">
+                <a class="btn btn-primary" href="#/explore">Explorar obras</a>
+                <button class="btn btn-secondary" type="button" data-carousel-prev>Anterior</button>
+                <button class="btn btn-secondary" type="button" data-carousel-next>Próxima</button>
+              </div>
+            </div>
+            <div class="hero-meta">
+              <div class="stat"><strong>${data.nfts.length}</strong><span>obras no acervo</span></div>
+              <div class="stat"><strong>${data.collections.length}</strong><span>coleções ativas</span></div>
+              <div class="stat"><strong>${data.creators.length}</strong><span>criadores em destaque</span></div>
+            </div>
+          </article>
+          <article class="panel featured-card">
+            <img class="featured-image" src="${spotlight.image}" alt="${spotlight.name}">
+            <div class="featured-content">
+              <span class="badge primary">Em destaque</span>
+              <div>
+                <h2 class="section-title">${spotlight.name}</h2>
+                <p class="subtle" style="margin-top:10px">${spotlight.description}</p>
+              </div>
+              <div class="pill-row">
+                <span class="pill"><strong>${creatorByNft(spotlight).name}</strong></span>
+                <span class="pill"><strong>${collectionByNft(spotlight).name}</strong></span>
+                <span class="pill"><strong>${formatPrice(spotlight.price.amount)}</strong></span>
+              </div>
+              <div class="actions">
+                <a class="btn btn-primary" href="#/nft/${spotlight.id}">Ver detalhe</a>
+                <button class="btn btn-secondary" type="button" data-open-buy="${spotlight.id}">Comprar</button>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Em destaque</h2>
+              <p>Obras prontas para explorar, com navegação clicável e feedback simulado de compra/oferta.</p>
+            </div>
+            <a class="subtle" href="#/explore">Ver tudo →</a>
+          </div>
+          <div class="rail">
+            ${featured.map(renderNFTCard).join('')}
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Acervo inicial</h2>
+              <p>As 7 obras do lote inicial aparecem aqui e na área de exploração, todas navegáveis por hash.</p>
+            </div>
+            <a class="subtle" href="#/explore">Abrir grid completo →</a>
+          </div>
+          <div class="grid">
+            ${data.nfts.map(renderNFTCard).join('')}
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Coleções em alta</h2>
+              <p>Arquivos curados, floor mockado, volume e estatísticas consistentes com o marketplace.</p>
+            </div>
+            <a class="subtle" href="#/collections">Abrir coleções →</a>
+          </div>
+          <div class="grid three">
+            ${cols.map(renderCollectionCard).join('')}
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Criadores</h2>
+              <p>Perfis com obras criadas, obras colecionadas e identidade visual própria.</p>
+            </div>
+            <a class="subtle" href="#/creators">Ver perfis →</a>
+          </div>
+          <div class="grid three">
+            ${creators.map(renderCreatorCard).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function getFilteredNfts() {
+      const q = state.explore.query.trim().toLowerCase();
+      return data.nfts.filter((item) => {
+        const matchesQuery = !q || item.name.toLowerCase().includes(q);
+        const matchesCategory = state.explore.category === 'all' || item.category === state.explore.category;
+        const matchesPrice = item.price.amount <= state.explore.maxPrice;
+        const matchesStatus = state.explore.status.has(item.status);
+        return matchesQuery && matchesCategory && matchesPrice && matchesStatus;
+      }).sort((a, b) => {
+        if (state.explore.sort === 'price-asc') return a.price.amount - b.price.amount;
+        if (state.explore.sort === 'price-desc') return b.price.amount - a.price.amount;
+        return new Date(b.listedAt) - new Date(a.listedAt);
+      });
+    }
+
+    function exploreView() {
+      const items = getFilteredNfts();
+      const perPage = 4;
+      const pages = Math.max(1, Math.ceil(items.length / perPage));
+      state.explore.page = Math.min(state.explore.page, pages);
+      const start = (state.explore.page - 1) * perPage;
+      const visible = items.slice(start, start + perPage);
+      const categories = ['all', ...new Set(data.nfts.map((item) => item.category))];
+
+      return `
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h1 class="section-title">Explorar</h1>
+              <p>Busque por nome, ajuste a ordenação, filtre por categoria, status e faixa de preço, e navegue por páginas.</p>
+            </div>
+          </div>
+          <div class="panel" style="padding:18px">
+            <div class="filters">
+              <div class="field" style="flex:1 1 260px">
+                <label for="q">Busca por nome</label>
+                <input id="q" class="input" type="search" placeholder="Ex.: Prism, Orbit, Neon..." value="${state.explore.query}">
+              </div>
+              <div class="field" style="width:180px">
+                <label for="sort">Ordenação</label>
+                <select id="sort" class="select">
+                  <option value="recent" ${state.explore.sort === 'recent' ? 'selected' : ''}>Mais recentes</option>
+                  <option value="price-asc" ${state.explore.sort === 'price-asc' ? 'selected' : ''}>Preço crescente</option>
+                  <option value="price-desc" ${state.explore.sort === 'price-desc' ? 'selected' : ''}>Preço decrescente</option>
+                </select>
+              </div>
+              <div class="field" style="width:180px">
+                <label for="category">Categoria</label>
+                <select id="category" class="select">
+                  ${categories.map((item) => `<option value="${item}" ${state.explore.category === item ? 'selected' : ''}>${item === 'all' ? 'Todas' : item}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field" style="width:240px; flex:1 1 240px">
+                <label for="price">Preço máximo: ${formatPrice(state.explore.maxPrice)}</label>
+                <input id="price" class="slider" type="range" min="0.5" max="3" step="0.05" value="${state.explore.maxPrice}">
+              </div>
+            </div>
+            <div class="switches" style="margin-top:14px">
+              <label class="check"><input type="checkbox" data-status="listed" ${state.explore.status.has('listed') ? 'checked' : ''}> Vendáveis</label>
+              <label class="check"><input type="checkbox" data-status="auction" ${state.explore.status.has('auction') ? 'checked' : ''}> Leilão</label>
+              <label class="check"><input type="checkbox" data-status="sold" ${state.explore.status.has('sold') ? 'checked' : ''}> Vendidas</label>
+              <button class="btn btn-secondary" type="button" data-reset-filters>Limpar filtros</button>
+            </div>
+          </div>
+
+          ${state.booted ? '' : renderSkeletonGrid(4)}
+
+          <div class="grid">
+            ${state.booted && visible.length ? visible.map(renderNFTCard).join('') : ''}
+          </div>
+
+          ${state.booted && !visible.length ? `
+            <div class="empty">
+              <h3 style="margin:0 0 8px">Nenhum NFT encontrado</h3>
+              <p style="margin:0">Ajuste a busca, os filtros ou a faixa de preço para ver obras novamente.</p>
+            </div>
+          ` : ''}
+
+          <div class="pagination" aria-label="Paginação">
+            ${Array.from({ length: pages }, (_, i) => i + 1).map((page) => `<button class="page-btn ${page === state.explore.page ? 'active' : ''}" data-page="${page}" type="button">${page}</button>`).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function collectionsView() {
+      return `
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h1 class="section-title">Coleções</h1>
+              <p>Seleção de coleções mockadas com banner, logo, floor, volume e acesso ao detalhe de cada conjunto.</p>
+            </div>
+          </div>
+          <div class="grid three">
+            ${data.collections.map(renderCollectionCard).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function creatorsView() {
+      return `
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h1 class="section-title">Criadores</h1>
+              <p>Perfis com bio, estatísticas e navegação para obras criadas e obras colecionadas.</p>
+            </div>
+          </div>
+          <div class="grid three">
+            ${data.creators.map(renderCreatorCard).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function collectionView(id) {
+      const item = collection(id);
+      if (!item) return errorView('Coleção não encontrada', 'O hash aponta para uma coleção que não existe.');
+      const items = item.itemIds.map(nft).filter(Boolean);
+      const visible = state.activeCollectionTab === 'all' ? items : items.filter((n) => n.status === state.activeCollectionTab);
+      const c = creator(item.creatorId);
+      return `
+        <section class="section">
+          <div class="card">
+            <div class="collection-banner" style="aspect-ratio: 4/1">
+              <img src="${item.banner}" alt="${item.name}" loading="lazy">
+            </div>
+            <div class="detail-body">
+              <div class="title-row">
+                <div style="display:flex; gap:14px; align-items:center">
+                  <div class="avatar" style="width:74px; height:74px; border-radius:24px"><img src="${item.logo}" alt="${item.name}"></div>
+                  <div>
+                    <h1 class="detail-title">${item.name}</h1>
+                    <div class="subtle">por ${c.name}</div>
+                  </div>
+                </div>
+                <a class="btn btn-secondary" href="#/collections">Voltar</a>
+              </div>
+              <div class="tag-row">
+                <span class="tag"><strong>${item.stats.items}</strong> itens</span>
+                <span class="tag"><strong>${item.stats.owners}</strong> owners</span>
+                <span class="tag"><strong>${formatPrice(item.stats.floor)}</strong> floor</span>
+                <span class="tag"><strong>${formatPrice(item.stats.volume)}</strong> volume</span>
+              </div>
+              <div class="tabs">
+                ${['all', 'listed', 'sold'].map((tab) => `<button class="tab ${state.activeCollectionTab === tab ? 'active' : ''}" data-collection-tab="${tab}" type="button">${tab === 'all' ? 'Todos' : tab === 'listed' ? 'Disponíveis' : 'Vendidos'}</button>`).join('')}
+              </div>
+              <div class="grid">
+                ${visible.map(renderNFTCard).join('')}
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function creatorView(id) {
+      const item = creator(id);
+      if (!item) return errorView('Criador não encontrado', 'O hash aponta para um criador que não existe.');
+      const created = item.createdIds.map(nft).filter(Boolean);
+      const collected = item.collectedIds.map(nft).filter(Boolean);
+      const visible = state.activeCreatorTab === 'created' ? created : collected;
+      return `
+        <section class="section">
+          <div class="card">
+            <div class="detail-body">
+              <div class="title-row">
+                <div style="display:flex; gap:14px; align-items:center">
+                  <div class="creator-avatar" style="width:84px; height:84px; border-radius:28px"><img src="${item.avatar}" alt="${item.name}"></div>
+                  <div>
+                    <h1 class="detail-title">${item.name}</h1>
+                    <div class="subtle">${item.handle}</div>
+                  </div>
+                </div>
+                <a class="btn btn-secondary" href="#/creators">Voltar</a>
+              </div>
+              <p class="subtle" style="margin:0">${item.bio}</p>
+              <div class="tag-row">
+                <span class="tag"><strong>${item.stats.created}</strong> criados</span>
+                <span class="tag"><strong>${item.stats.owned}</strong> colecionados</span>
+                <span class="tag"><strong>${item.stats.followers}</strong> seguidores</span>
+              </div>
+              <div class="tabs">
+                <button class="tab ${state.activeCreatorTab === 'created' ? 'active' : ''}" data-creator-tab="created" type="button">Criados</button>
+                <button class="tab ${state.activeCreatorTab === 'collected' ? 'active' : ''}" data-creator-tab="collected" type="button">Colecionados</button>
+              </div>
+              <div class="grid">
+                ${visible.map(renderNFTCard).join('')}
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function nftView(id) {
+      const item = nft(id);
+      if (!item) return errorView('NFT não encontrado', 'O hash aponta para uma obra que não existe.');
+      const c = creatorByNft(item);
+      const col = collectionByNft(item);
+      const label = statusLabel(item.status);
+      return `
+        <section class="detail-layout">
+          <div class="panel detail-media">
+            <div class="detail-image">
+              <img src="${item.image}" alt="${item.name}">
+            </div>
+          </div>
+          <div class="detail-info">
+            <div class="panel" style="padding:20px">
+              <div class="detail-top">
+                <div class="pill-row">
+                  <span class="badge ${label.cls}">${label.text}</span>
+                  <span class="pill"><strong>${item.category}</strong></span>
+                </div>
+                <h1 class="detail-title" style="font-size: clamp(30px, 4vw, 54px)">${item.name}</h1>
+                <div class="subtle">${c.name} · ${col.name}</div>
+                <div class="detail-price">${formatPrice(item.price.amount, item.price.currency)}</div>
+              </div>
+              <p class="subtle" style="margin:0">${item.description}</p>
+              <div class="actions">
+                <button class="btn btn-primary" type="button" data-open-buy="${item.id}">Comprar</button>
+                <button class="btn btn-secondary" type="button" data-open-offer="${item.id}">Dar lance</button>
+                <a class="btn btn-secondary" href="#/collection/${col.id}">Ver coleção</a>
+              </div>
+            </div>
+            <div class="panel" style="padding:20px">
+              <div class="section-head">
+                <h2 class="section-title" style="font-size: 24px">Atributos</h2>
+              </div>
+              <div class="accordion">
+                <div class="accordion-item open">
+                  <button class="accordion-trigger" type="button" data-accordion>Traits</button>
+                  <div class="accordion-panel">
+                    <div class="tag-row">
+                      ${item.attributes.map((attr) => `<span class="tag"><strong>${attr.trait}:</strong> ${attr.value}</span>`).join('')}
+                    </div>
+                  </div>
+                </div>
+                <div class="accordion-item">
+                  <button class="accordion-trigger" type="button" data-accordion>Histórico</button>
+                  <div class="accordion-panel">
+                    <div class="table-wrap">
+                      <table>
+                        <thead>
+                          <tr><th>Evento</th><th>Origem</th><th>Destino</th><th>Preço</th><th>Data</th></tr>
+                        </thead>
+                        <tbody>
+                          ${item.history.map((row) => `
+                            <tr>
+                              <td>${row.event}</td>
+                              <td>${row.from}</td>
+                              <td>${row.to}</td>
+                              <td>${formatPrice(row.price)}</td>
+                              <td>${row.date}</td>
+                            </tr>
+                          `).join('')}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function errorView(title, description) {
+      return `
+        <section class="error">
+          <h1 style="margin:0 0 8px">${title}</h1>
+          <p style="margin:0 0 16px">${description}</p>
+          <a class="btn btn-primary" href="#/">Voltar para a vitrine</a>
+        </section>
+      `;
+    }
+
+    function renderMain(preserveFocus = false) {
+      const focused = preserveFocus && document.activeElement && document.activeElement.id
+        ? {
+            id: document.activeElement.id,
+            start: typeof document.activeElement.selectionStart === 'number' ? document.activeElement.selectionStart : null,
+            end: typeof document.activeElement.selectionEnd === 'number' ? document.activeElement.selectionEnd : null
+          }
+        : null;
+      renderNav();
+      renderMobileSheet();
+
+      const route = getRoute();
+      let content = '';
+      if (route.name === 'home') content = homeView();
+      else if (route.name === 'explore') content = exploreView();
+      else if (route.name === 'collections') content = collectionsView();
+      else if (route.name === 'creators') content = creatorsView();
+      else if (route.name === 'collection') content = collectionView(route.id);
+      else if (route.name === 'creator') content = creatorView(route.id);
+      else if (route.name === 'nft') content = nftView(route.id);
+      else content = errorView('Rota inválida', 'A página solicitada não existe.');
+
+      app.innerHTML = content;
+      bindPageControls();
+      renderModals();
+      renderToasts();
+      if (focused) {
+        const next = document.getElementById(focused.id);
+        if (next && typeof next.focus === 'function') {
+          next.focus({ preventScroll: true });
+          if (focused.start !== null && focused.end !== null && typeof next.setSelectionRange === 'function') {
+            next.setSelectionRange(focused.start, focused.end);
+          }
+        }
+      }
+    }
+
+    function openWalletModal(nextAction = null) {
+      state.walletModalOpen = true;
+      state.pendingAction = nextAction;
+      renderModals();
+    }
+
+    function openPurchaseModal(nftId, mode) {
+      const item = nft(nftId);
+      if (!item) return;
+      state.purchaseTarget = item;
+      state.purchaseMode = mode;
+      state.purchaseAmount = mode === 'buy' ? String(item.price.amount) : String((item.price.amount * 0.92).toFixed(2));
+      state.purchaseError = '';
+      state.processing = false;
+      state.progress = 0;
+      state.purchaseModalOpen = true;
+      renderModals();
+    }
+
+    function closeWalletModal() {
+      state.walletModalOpen = false;
+      renderModals();
+    }
+
+    function closePurchaseModal() {
+      state.purchaseModalOpen = false;
+      state.purchaseTarget = null;
+      state.processing = false;
+      state.progress = 0;
+      renderModals();
+    }
+
+    function renderWalletModal() {
+      walletModal.className = `modal ${state.walletModalOpen ? 'open' : ''}`;
+      walletModal.setAttribute('aria-hidden', String(!state.walletModalOpen));
+      walletModal.innerHTML = state.walletModalOpen ? `
+        <div class="backdrop" data-close-wallet></div>
+        <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="wallet-title">
+          <div class="modal-header">
+            <div>
+              <h2 id="wallet-title" style="margin:0">Conectar carteira</h2>
+              <div class="subtle">Fluxo simulado para demonstrar o onboarding.</div>
+            </div>
+            <button class="close" data-close-wallet aria-label="Fechar">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="wallet-choice">
+              <button class="wallet-option" type="button" data-connect-wallet>
+                <strong>MetaMask</strong>
+                <span>Conexão simulada com endereço e dropdown no topo.</span>
+              </button>
+              <button class="wallet-option" type="button" data-connect-wallet>
+                <strong>WalletConnect</strong>
+                <span>Experiência compatível com mobile e desktop.</span>
+              </button>
+            </div>
+            <div class="subtle">Ao conectar, o header passa a mostrar o endereço encurtado.</div>
+          </div>
+        </section>
+      ` : '';
+    }
+
+    function renderPurchaseModal() {
+      purchaseModal.className = `modal ${state.purchaseModalOpen ? 'open' : ''}`;
+      purchaseModal.setAttribute('aria-hidden', String(!state.purchaseModalOpen));
+      if (!state.purchaseModalOpen || !state.purchaseTarget) {
+        purchaseModal.innerHTML = '';
+        return;
+      }
+      const item = state.purchaseTarget;
+      const modeLabel = state.purchaseMode === 'buy' ? 'Comprar' : 'Dar lance';
+      const actionLabel = state.purchaseMode === 'buy' ? 'Confirmar compra' : 'Confirmar lance';
+      purchaseModal.innerHTML = `
+        <div class="backdrop" data-close-purchase></div>
+        <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="purchase-title">
+          <div class="modal-header">
+            <div>
+              <h2 id="purchase-title" style="margin:0">${modeLabel}</h2>
+              <div class="subtle">${item.name} · ${formatPrice(item.price.amount)}</div>
+            </div>
+            <button class="close" data-close-purchase aria-label="Fechar">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="tag-row">
+              <span class="tag"><strong>${creatorByNft(item).name}</strong></span>
+              <span class="tag"><strong>${collectionByNft(item).name}</strong></span>
+            </div>
+            <div class="field">
+              <label for="amount">Valor</label>
+              <input id="amount" class="input" type="number" min="0" step="0.01" value="${state.purchaseAmount}">
+            </div>
+            ${state.purchaseMode === 'buy' ? '' : '<div class="subtle">Lances abaixo de 80% do preço atual são rejeitados.</div>'}
+            <div>
+              <div class="progress-label"><span>Processo</span><span>${state.processing ? `${state.progress}%` : 'pronto'}</span></div>
+              <div class="progress" aria-hidden="true"><div class="progress-bar" style="width:${state.progress}%"></div></div>
+            </div>
+            ${state.purchaseError ? `<div class="error" style="padding:14px">${state.purchaseError}</div>` : ''}
+            <div class="actions">
+              <button class="btn btn-primary" type="button" data-confirm-purchase ${state.processing ? 'disabled' : ''}>${actionLabel}</button>
+              <button class="btn btn-secondary" type="button" data-close-purchase ${state.processing ? 'disabled' : ''}>Cancelar</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderModals() {
+      renderWalletModal();
+      renderPurchaseModal();
+    }
+
+    function renderToasts() {
+      toastLayer.innerHTML = state.toasts.map((toast) => `
+        <div class="toast">
+          <strong>${toast.title}</strong>
+          <span>${toast.message}</span>
+        </div>
+      `).join('');
+    }
+
+    function toast(title, message, duration = 2800) {
+      const id = crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random());
+      state.toasts.push({ id, title, message });
+      renderToasts();
+      window.setTimeout(() => {
+        state.toasts = state.toasts.filter((item) => item.id !== id);
+        renderToasts();
+      }, duration);
+    }
+
+    function connectWallet() {
+      state.wallet = { connected: true, address: '0x1a2b…7f' };
+      closeWalletModal();
+      renderMain();
+      toast('Carteira conectada', 'Seu endereço agora aparece no topo.');
+      if (state.pendingAction && state.pendingAction.type === 'purchase') {
+        openPurchaseModal(state.pendingAction.id, state.pendingAction.mode);
+        state.pendingAction = null;
+      }
+    }
+
+    function disconnectWallet() {
+      state.wallet = { connected: false, address: '' };
+      state.walletMenu = false;
+      renderMain();
+      toast('Carteira desconectada', 'A sessão foi encerrada.');
+    }
+
+    function confirmPurchase() {
+      if (!state.purchaseTarget) return;
+      const amount = Number(document.getElementById('amount').value);
+      if (!Number.isFinite(amount) || amount <= 0) {
+        state.purchaseError = 'Informe um valor válido.';
+        renderModals();
+        return;
+      }
+      if (state.purchaseMode === 'offer' && amount < state.purchaseTarget.price.amount * 0.8) {
+        state.purchaseError = 'Oferta recusada: valor abaixo do mínimo aceito.';
+        renderModals();
+        toast('Lance recusado', 'Tente um valor mais próximo do preço atual.', 3200);
+        return;
+      }
+      state.purchaseError = '';
+      state.processing = true;
+      state.progress = 10;
+      renderModals();
+      const steps = [28, 54, 78, 100];
+      let index = 0;
+      const timer = window.setInterval(() => {
+        state.progress = steps[index];
+        renderModals();
+        index += 1;
+        if (index >= steps.length) {
+          window.clearInterval(timer);
+          window.setTimeout(() => {
+            state.processing = false;
+            state.progress = 100;
+            const item = state.purchaseTarget;
+            if (state.purchaseMode === 'buy') {
+              item.status = 'sold';
+              item.history.unshift({
+                event: 'Compra concluída',
+                from: shortAddress(state.wallet.address || '0x1a2b…7f'),
+                to: state.wallet.address || '0x1a2b…7f',
+                price: amount,
+                date: new Date().toISOString().slice(0, 10)
+              });
+              toast('Compra concluída', `${item.name} foi adquirido com sucesso.`);
+            } else {
+              item.history.unshift({
+                event: 'Lance registrado',
+                from: state.wallet.address || '0x1a2b…7f',
+                to: collectionByNft(item).name,
+                price: amount,
+                date: new Date().toISOString().slice(0, 10)
+              });
+              toast('Lance registrado', `Sua oferta em ${item.name} foi enviada.`);
+            }
+            closePurchaseModal();
+            renderMain();
+          }, 180);
+        }
+      }, 220);
+    }
+
+    function resetFilters() {
+      state.explore.query = '';
+      state.explore.sort = 'recent';
+      state.explore.category = 'all';
+      state.explore.maxPrice = 3;
+      state.explore.status = new Set(['listed', 'auction']);
+      state.explore.page = 1;
+      renderMain();
+    }
+
+    function bindPageControls() {
+      const q = document.getElementById('q');
+      if (q) q.addEventListener('input', (event) => { state.explore.query = event.target.value; state.explore.page = 1; renderMain(true); });
+      const sort = document.getElementById('sort');
+      if (sort) sort.addEventListener('change', (event) => { state.explore.sort = event.target.value; renderMain(true); });
+      const category = document.getElementById('category');
+      if (category) category.addEventListener('change', (event) => { state.explore.category = event.target.value; state.explore.page = 1; renderMain(true); });
+      const price = document.getElementById('price');
+      if (price) price.addEventListener('input', (event) => { state.explore.maxPrice = Number(event.target.value); renderMain(true); });
+      document.querySelectorAll('[data-status]').forEach((el) => {
+        el.addEventListener('change', (event) => {
+          const value = event.target.getAttribute('data-status');
+          if (event.target.checked) state.explore.status.add(value);
+          else state.explore.status.delete(value);
+          state.explore.page = 1;
+          renderMain(true);
+        });
+      });
+      document.querySelectorAll('[data-page]').forEach((el) => {
+        el.addEventListener('click', () => {
+          state.explore.page = Number(el.getAttribute('data-page'));
+          renderMain(true);
+        });
+      });
+      document.querySelectorAll('[data-collection-tab]').forEach((el) => {
+        el.addEventListener('click', () => {
+          state.activeCollectionTab = el.getAttribute('data-collection-tab');
+          renderMain(true);
+        });
+      });
+      document.querySelectorAll('[data-creator-tab]').forEach((el) => {
+        el.addEventListener('click', () => {
+          state.activeCreatorTab = el.getAttribute('data-creator-tab');
+          renderMain(true);
+        });
+      });
+      document.querySelectorAll('[data-accordion]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const item = el.closest('.accordion-item');
+          item.classList.toggle('open');
+        });
+      });
+      document.querySelectorAll('[data-open-wallet]').forEach((el) => el.addEventListener('click', () => openWalletModal()));
+      document.querySelectorAll('[data-open-buy]').forEach((el) => el.addEventListener('click', () => {
+        const id = el.getAttribute('data-open-buy');
+        if (!state.wallet.connected) return openWalletModal({ type: 'purchase', id, mode: 'buy' });
+        openPurchaseModal(id, 'buy');
+      }));
+      document.querySelectorAll('[data-open-offer]').forEach((el) => el.addEventListener('click', () => {
+        const id = el.getAttribute('data-open-offer');
+        if (!state.wallet.connected) return openWalletModal({ type: 'purchase', id, mode: 'offer' });
+        openPurchaseModal(id, 'offer');
+      }));
+      document.querySelectorAll('[data-confirm-purchase]').forEach((el) => el.addEventListener('click', confirmPurchase));
+      document.querySelectorAll('[data-close-wallet]').forEach((el) => el.addEventListener('click', closeWalletModal));
+      document.querySelectorAll('[data-close-purchase]').forEach((el) => el.addEventListener('click', closePurchaseModal));
+      document.querySelectorAll('[data-connect-wallet]').forEach((el) => el.addEventListener('click', connectWallet));
+      document.querySelectorAll('[data-reset-filters]').forEach((el) => el.addEventListener('click', resetFilters));
+      document.querySelectorAll('[data-disconnect]').forEach((el) => el.addEventListener('click', disconnectWallet));
+      document.querySelectorAll('[data-wallet-menu]').forEach((el) => el.addEventListener('click', () => {
+        state.walletMenu = !state.walletMenu;
+        renderMain();
+      }));
+      document.querySelectorAll('[data-carousel-prev]').forEach((el) => el.addEventListener('click', () => {
+        state.heroIndex = (state.heroIndex - 1 + data.nfts.length) % data.nfts.length;
+        renderMain();
+      }));
+      document.querySelectorAll('[data-carousel-next]').forEach((el) => el.addEventListener('click', () => {
+        state.heroIndex = (state.heroIndex + 1) % data.nfts.length;
+        renderMain();
+      }));
+    }
+
+    function bindGlobalEvents() {
+      window.addEventListener('hashchange', renderMain);
+      document.getElementById('menu-button').addEventListener('click', () => {
+        state.mobileMenu = true;
+        renderMobileSheet();
+      });
+      mobileSheet.addEventListener('click', (event) => {
+        if (event.target.matches('[data-close-sheet]') || event.target.closest('[data-close-sheet]')) {
+          state.mobileMenu = false;
+          renderMobileSheet();
+        }
+      });
+      walletModal.addEventListener('click', (event) => {
+        if (event.target.matches('[data-close-wallet]') || event.target.closest('[data-close-wallet]')) closeWalletModal();
+      });
+      purchaseModal.addEventListener('click', (event) => {
+        if (event.target.matches('[data-close-purchase]') || event.target.closest('[data-close-purchase]')) closePurchaseModal();
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          if (state.purchaseModalOpen) closePurchaseModal();
+          if (state.walletModalOpen) closeWalletModal();
+          if (state.mobileMenu) {
+            state.mobileMenu = false;
+            renderMobileSheet();
+          }
+          if (state.walletMenu) {
+            state.walletMenu = false;
+            renderMain();
+          }
+        }
+      });
+      document.addEventListener('click', (event) => {
+        if (!state.walletMenu) return;
+        if (event.target.closest('.wallet-wrap') || event.target.closest('[data-wallet-menu]')) return;
+        state.walletMenu = false;
+        renderMain(true);
+      });
+    }
+
+    function init() {
+      bindGlobalEvents();
+      if (!location.hash) location.hash = '#/';
+      renderMain(true);
+      window.setTimeout(() => {
+        state.booted = true;
+        renderMain(true);
+      }, 450);
+      window.setInterval(() => {
+        state.heroIndex = (state.heroIndex + 1) % data.nfts.length;
+        if (getRoute().name === 'home')         renderMain(true);
+      }, 7000);
+    }
+
+    init();
+  </script>
+</body>
+</html>

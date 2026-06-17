@@ -1,0 +1,10 @@
+services:
+  web:
+    image: python:3.12-alpine
+    working_dir: /app
+    command: python -m http.server 4203 --bind 0.0.0.0
+    ports:
+      - "4203:4203"
+    volumes:
+      - ./:/app:ro
+    restart: unless-stopped

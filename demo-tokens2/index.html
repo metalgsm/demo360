@@ -1,0 +1,727 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NFT Marketplace</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --background: #0f172a;
+            --foreground: #f1f5f9;
+            --card: #1e293b;
+            --card-foreground: #e2e8f0;
+            --primary: #3b82f6;
+            --primary-foreground: #ffffff;
+            --secondary: #8b5cf6;
+            --secondary-foreground: #ffffff;
+            --accent: #ec4899;
+            --accent-foreground: #ffffff;
+            --success: #10b981;
+            --destructive: #ef4444;
+            --muted: #64748b;
+            --muted-foreground: #94a3b8;
+            --border: #334155;
+            --input: #1e293b;
+            --ring: #3b82f6;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--background);
+            color: var(--foreground);
+            line-height: 1.6;
+        }
+        
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+        
+        header {
+            background-color: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+            text-decoration: none;
+        }
+        
+        nav {
+            display: flex;
+            gap: 24px;
+            list-style: none;
+        }
+        
+        nav a {
+            color: var(--foreground);
+            text-decoration: none;
+            transition: color 0.2s;
+            font-size: 14px;
+        }
+        
+        nav a:hover,
+        nav a.active {
+            color: var(--primary);
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        
+        button {
+            background-color: var(--primary);
+            color: var(--primary-foreground);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: opacity 0.2s;
+        }
+        
+        button:hover {
+            opacity: 0.9;
+        }
+        
+        button.secondary {
+            background-color: var(--secondary);
+        }
+        
+        button.outline {
+            background-color: transparent;
+            border: 1px solid var(--border);
+            color: var(--foreground);
+        }
+        
+        main {
+            min-height: calc(100vh - 64px);
+            padding: 40px 0;
+        }
+        
+        .section { display: none; }
+        .section.active { display: block; }
+        
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 80px 0;
+            border-radius: 12px;
+            margin-bottom: 60px;
+            text-align: center;
+        }
+        
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            font-weight: 800;
+        }
+        
+        .hero p {
+            font-size: 20px;
+            opacity: 0.95;
+            margin-bottom: 30px;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 24px;
+            margin-top: 40px;
+        }
+        
+        .card {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+        
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+        
+        .card-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+        }
+        
+        .card-content {
+            padding: 16px;
+        }
+        
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .card-description {
+            font-size: 14px;
+            color: var(--muted-foreground);
+            margin-bottom: 12px;
+        }
+        
+        .card-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 50;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            color: var(--foreground);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+        }
+        
+        .modal h2 {
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        
+        .modal-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        input, select {
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background-color: var(--input);
+            color: var(--foreground);
+            font-size: 14px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .form-group label {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .search-filters {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+        
+        .search-filters input,
+        .search-filters select {
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--success);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 6px;
+            z-index: 60;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 40px;
+        }
+        
+        .details-image {
+            width: 100%;
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 120px;
+        }
+        
+        .details-content h1 {
+            font-size: 32px;
+            margin-bottom: 16px;
+        }
+        
+        .details-meta {
+            display: flex;
+            gap: 24px;
+            margin: 24px 0;
+            font-size: 14px;
+        }
+        
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        
+        .meta-label {
+            color: var(--muted-foreground);
+        }
+        
+        .meta-value {
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .description {
+            line-height: 1.8;
+            margin: 24px 0;
+            color: var(--card-foreground);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 32px;
+        }
+        
+        .action-buttons button {
+            flex: 1;
+            padding: 16px;
+            font-size: 16px;
+        }
+        
+        @media (max-width: 1024px) {
+            .grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+            .details-grid { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 36px; }
+        }
+        
+        @media (max-width: 768px) {
+            nav { gap: 16px; }
+            .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
+            .search-filters { flex-direction: column; }
+            .search-filters input,
+            .search-filters select { min-width: auto; }
+            .modal-content { padding: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <a href="#/" class="logo">NFT Gallery</a>
+                <nav>
+                    <a href="#/" class="nav-link">Home</a>
+                    <a href="#/explore" class="nav-link">Explore</a>
+                    <a href="#/collections" class="nav-link">Collections</a>
+                    <a href="#/creators" class="nav-link">Creators</a>
+                </nav>
+                <div class="header-actions">
+                    <button id="walletBtn" class="outline">Connect Wallet</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <!-- Home Section -->
+            <section id="home" class="section active">
+                <div class="hero">
+                    <h1>Discover Digital Art</h1>
+                    <p>Explore curated NFT collections from emerging and established artists</p>
+                    <button onclick="window.location.hash = '/explore'">Start Exploring</button>
+                </div>
+                <h2>Featured Artworks</h2>
+                <div id="homeGrid" class="grid"></div>
+            </section>
+
+            <!-- Explore Section -->
+            <section id="explore" class="section">
+                <h1>Explore Artworks</h1>
+                <div class="search-filters">
+                    <input type="text" id="searchInput" placeholder="Search by name or artist...">
+                    <select id="sortSelect">
+                        <option value="recent">Recently Added</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                    </select>
+                </div>
+                <div id="exploreGrid" class="grid"></div>
+            </section>
+
+            <!-- Collections Section -->
+            <section id="collections" class="section">
+                <h1>Collections</h1>
+                <div id="collectionsGrid" class="grid"></div>
+            </section>
+
+            <!-- Collection Detail Section -->
+            <section id="collectionDetail" class="section">
+                <div id="collectionDetailContent"></div>
+            </section>
+
+            <!-- Creators Section -->
+            <section id="creators" class="section">
+                <h1>Creators</h1>
+                <div id="creatorsGrid" class="grid"></div>
+            </section>
+
+            <!-- Creator Detail Section -->
+            <section id="creatorDetail" class="section">
+                <div id="creatorDetailContent"></div>
+            </section>
+
+            <!-- NFT Detail Section -->
+            <section id="nftDetail" class="section">
+                <div id="nftDetailContent"></div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Wallet Modal -->
+    <div id="walletModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="app.closeModal('walletModal')">×</button>
+            <h2>Connect Wallet</h2>
+            <div class="modal-form">
+                <button onclick="app.connectWallet('metamask')">Connect with MetaMask</button>
+                <button class="secondary" onclick="app.connectWallet('walletconnect')">WalletConnect</button>
+                <button class="secondary" onclick="app.connectWallet('phantom')">Phantom Wallet</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Purchase Modal -->
+    <div id="purchaseModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="app.closeModal('purchaseModal')">×</button>
+            <h2 id="purchaseTitle">Purchase NFT</h2>
+            <div class="modal-form">
+                <div class="form-group">
+                    <label>Price</label>
+                    <input type="text" id="purchasePrice" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Quantity</label>
+                    <input type="number" id="purchaseQty" value="1" min="1">
+                </div>
+                <button onclick="app.confirmPurchase()">Confirm Purchase</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const app = {
+            store: {
+                wallet: null,
+                currentRoute: '/',
+                nfts: [
+                    { id: 1, name: 'Cosmic Waves', artist: 'Luna Studio', price: 2.5, emoji: '🌊', collectionId: 1, creatorId: 1, description: 'Abstract digital art inspired by ocean movements', owned: false },
+                    { id: 2, name: 'Digital Dreams', artist: 'Alex Chen', price: 3.2, emoji: '💫', collectionId: 2, creatorId: 2, description: 'Surreal landscape with ethereal elements', owned: false },
+                    { id: 3, name: 'Neon City', artist: 'Nova Labs', price: 1.8, emoji: '🌃', collectionId: 1, creatorId: 3, description: 'Futuristic urban scene with vibrant colors', owned: false },
+                    { id: 4, name: 'Forest Magic', artist: 'Green Mind', price: 2.1, emoji: '🌲', collectionId: 3, creatorId: 4, description: 'Mystical forest with enchanted atmosphere', owned: false },
+                    { id: 5, name: 'Space Odyssey', artist: 'Cosmos Art', price: 4.5, emoji: '🚀', collectionId: 2, creatorId: 5, description: 'Epic space exploration inspired artwork', owned: false },
+                    { id: 6, name: 'Urban Graffiti', artist: 'Street Spirit', price: 1.5, emoji: '🎨', collectionId: 3, creatorId: 6, description: 'Contemporary street art style digital piece', owned: false },
+                    { id: 7, name: 'Mountain Peak', artist: 'Nature Sync', price: 2.8, emoji: '⛰️', collectionId: 1, creatorId: 1, description: 'Serene mountain landscape at sunrise', owned: false }
+                ],
+                collections: [
+                    { id: 1, name: 'Abstract Horizons', image: '🎨', nftCount: 3 },
+                    { id: 2, name: 'Cosmic Collection', image: '🌌', nftCount: 2 },
+                    { id: 3, name: 'Nature & Wilderness', image: '🌿', nftCount: 2 }
+                ],
+                creators: [
+                    { id: 1, name: 'Luna Studio', verified: true, nftCount: 2 },
+                    { id: 2, name: 'Alex Chen', verified: true, nftCount: 1 },
+                    { id: 3, name: 'Nova Labs', verified: false, nftCount: 1 },
+                    { id: 4, name: 'Green Mind', verified: true, nftCount: 1 },
+                    { id: 5, name: 'Cosmos Art', verified: true, nftCount: 1 },
+                    { id: 6, name: 'Street Spirit', verified: false, nftCount: 1 }
+                ],
+                currentNFT: null
+            },
+
+            init() {
+                window.addEventListener('hashchange', () => this.route());
+                document.getElementById('walletBtn').addEventListener('click', () => this.openModal('walletModal'));
+                document.getElementById('searchInput').addEventListener('input', () => this.renderExplore());
+                document.getElementById('sortSelect').addEventListener('change', () => this.renderExplore());
+                this.route();
+            },
+
+            route() {
+                const hash = window.location.hash.slice(1) || '/';
+                this.store.currentRoute = hash;
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+
+                if (hash === '/' || hash === '') {
+                    document.getElementById('home').classList.add('active');
+                    document.querySelector('nav a[href="#/"]').classList.add('active');
+                    this.renderHome();
+                } else if (hash === '/explore') {
+                    document.getElementById('explore').classList.add('active');
+                    document.querySelector('nav a[href="#/explore"]').classList.add('active');
+                    this.renderExplore();
+                } else if (hash === '/collections') {
+                    document.getElementById('collections').classList.add('active');
+                    document.querySelector('nav a[href="#/collections"]').classList.add('active');
+                    this.renderCollections();
+                } else if (hash.startsWith('/collection/')) {
+                    document.getElementById('collectionDetail').classList.add('active');
+                    const id = parseInt(hash.split('/')[2]);
+                    this.renderCollectionDetail(id);
+                } else if (hash === '/creators') {
+                    document.getElementById('creators').classList.add('active');
+                    document.querySelector('nav a[href="#/creators"]').classList.add('active');
+                    this.renderCreators();
+                } else if (hash.startsWith('/creator/')) {
+                    document.getElementById('creatorDetail').classList.add('active');
+                    const id = parseInt(hash.split('/')[2]);
+                    this.renderCreatorDetail(id);
+                } else if (hash.startsWith('/nft/')) {
+                    document.getElementById('nftDetail').classList.add('active');
+                    const id = parseInt(hash.split('/')[2]);
+                    this.renderNFTDetail(id);
+                }
+            },
+
+            renderHome() {
+                const featured = this.store.nfts.slice(0, 4);
+                const html = featured.map(nft => this.nftCardHTML(nft)).join('');
+                document.getElementById('homeGrid').innerHTML = html;
+            },
+
+            renderExplore() {
+                let filtered = [...this.store.nfts];
+                const search = document.getElementById('searchInput').value.toLowerCase();
+                const sort = document.getElementById('sortSelect').value;
+
+                if (search) {
+                    filtered = filtered.filter(nft => 
+                        nft.name.toLowerCase().includes(search) || 
+                        nft.artist.toLowerCase().includes(search)
+                    );
+                }
+
+                if (sort === 'price-low') {
+                    filtered.sort((a, b) => a.price - b.price);
+                } else if (sort === 'price-high') {
+                    filtered.sort((a, b) => b.price - a.price);
+                }
+
+                const html = filtered.map(nft => this.nftCardHTML(nft)).join('');
+                document.getElementById('exploreGrid').innerHTML = html;
+            },
+
+            renderCollections() {
+                const html = this.store.collections.map(col =>  <div class="card" onclick="window.location.hash = '/collection/${col.id}'">
+                        <div class="card-image" style="font-size: 64px;"></div>
+                        <div class="card-content">
+                            <div class="card-title"></div>
+                            <div class="card-description"> items</div>
+                        </div>
+                    </div>
+                ).join('');
+                document.getElementById('collectionsGrid').innerHTML = html;
+            },
+
+            renderCollectionDetail(id) {
+                const collection = this.store.collections.find(c => c.id === id);
+                const nfts = this.store.nfts.filter(n => n.collectionId === id);
+                const html =  <h1></h1>
+                    <p style="color: var(--muted-foreground); margin: 16px 0;"> artworks in this collection</p>
+                    <div class="grid"></div>
+                ;
+                document.getElementById('collectionDetailContent').innerHTML = html;
+            },
+
+            renderCreators() {
+                const html = this.store.creators.map(creator =>  <div class="card" onclick="window.location.hash = '/creator/${creator.id}'">
+                        <div class="card-image" style="font-size: 64px;">👤</div>
+                        <div class="card-content">
+                            <div class="card-title"> </div>
+                            <div class="card-description"> items</div>
+                        </div>
+                    </div>
+                ).join('');
+                document.getElementById('creatorsGrid').innerHTML = html;
+            },
+
+            renderCreatorDetail(id) {
+                const creator = this.store.creators.find(c => c.id === id);
+                const nfts = this.store.nfts.filter(n => n.creatorId === id);
+                const html =  <h1> </h1>
+                    <p style="color: var(--muted-foreground); margin: 16px 0;">Creator of  artworks</p>
+                    <div class="grid"></div>
+                ;
+                document.getElementById('creatorDetailContent').innerHTML = html;
+            },
+
+            renderNFTDetail(id) {
+                const nft = this.store.nfts.find(n => n.id === id);
+                const creator = this.store.creators.find(c => c.id === nft.creatorId);
+                const html =  <button class="outline" onclick="window.history.back()">← Back</button>
+                    <div class="details-grid">
+                        <div class="details-image"></div>
+                        <div class="details-content">
+                            <h1></h1>
+                            <div class="details-meta">
+                                <div class="meta-item">
+                                    <div class="meta-label">By</div>
+                                    <div class="meta-value"></div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-label">Price</div>
+                                    <div class="meta-value"> ETH</div>
+                                </div>
+                            </div>
+                            <p class="description"></p>
+                            <div class="action-buttons">
+                                <button onclick="app.buyNFT()">Purchase for  ETH</button>
+                                <button class="secondary" onclick="app.placeBid()">Place Bid</button>
+                            </div>
+                        </div>
+                    </div>
+                ;
+                document.getElementById('nftDetailContent').innerHTML = html;
+            },
+
+            nftCardHTML(nft) {
+                return  <div class="card" onclick="window.location.hash = '/nft/${nft.id}'">
+                        <div class="card-image"></div>
+                        <div class="card-content">
+                            <div class="card-title"></div>
+                            <div class="card-description"></div>
+                            <div class="card-price"> ETH</div>
+                        </div>
+                    </div>
+                ;
+            },
+
+            connectWallet(type) {
+                this.store.wallet = type;
+                this.closeModal('walletModal');
+                document.getElementById('walletBtn').textContent =  ${type.charAt(0).toUpperCase() + type.slice(1)} (${type === 'metamask' ? '0x1234...' : 'Connected'});
+                this.showToast( ${type} connected successfully!);
+            },
+
+            buyNFT(nftId) {
+                if (!this.store.wallet) {
+                    this.openModal('walletModal');
+                    this.showToast('Please connect wallet first');
+                    return;
+                }
+                const nft = this.store.nfts.find(n => n.id === nftId);
+                this.store.currentNFT = nft;
+                document.getElementById('purchaseTitle').textContent =  Purchase ${nft.name};
+                document.getElementById('purchasePrice').value =  ${nft.price} ETH;
+                this.openModal('purchaseModal');
+            },
+
+            placeBid(nftId) {
+                if (!this.store.wallet) {
+                    this.openModal('walletModal');
+                    return;
+                }
+                this.showToast('Bid placed successfully!');
+            },
+
+            confirmPurchase() {
+                const qty = parseInt(document.getElementById('purchaseQty').value);
+                const nft = this.store.currentNFT;
+                this.closeModal('purchaseModal');
+                this.showToast( Successfully purchased ${qty} of ${nft.name}!);
+                nft.owned = true;
+            },
+
+            openModal(id) {
+                document.getElementById(id).classList.add('active');
+            },
+
+            closeModal(id) {
+                document.getElementById(id).classList.remove('active');
+            },
+
+            showToast(message) {
+                const toast = document.createElement('div');
+                toast.className = 'toast';
+                toast.textContent = message;
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 3000);
+            }
+        };
+
+        app.init();
+    </script>
+</body>
+</html>
